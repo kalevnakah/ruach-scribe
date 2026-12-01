@@ -488,7 +488,7 @@ class RuachOverlayService : Service() {
             if (params != null && isAttachedToWindow) {
                 val d = resources.displayMetrics.density
                 val targetW = if (newState == OverlayState.LISTENING || newState == OverlayState.LOCKED) {
-                    (116 * d).toInt()
+                    (156 * d).toInt()
                 } else {
                     (56 * d).toInt()
                 }
@@ -544,7 +544,13 @@ class RuachOverlayService : Service() {
                     }
                     when (state) {
                         OverlayState.IDLE -> onStartDictation(locked = false)
-                        OverlayState.LISTENING, OverlayState.LOCKED -> onStopAndTranscribe()
+                        OverlayState.LISTENING, OverlayState.LOCKED -> {
+                            if (event.x < width * 0.34f) {
+                                onCancelDictation()
+                            } else {
+                                onStopAndTranscribe()
+                            }
+                        }
                         OverlayState.PROCESSING -> {}
                     }
                     return true
@@ -583,13 +589,24 @@ class RuachOverlayService : Service() {
                     drawListeningAura(canvas, w / 2f, cy, d, active = false, locked = false)
                 }
                 OverlayState.LISTENING, OverlayState.LOCKED -> {
-                    drawListeningAura(canvas, 28f * d, cy, d, active = true, locked = true)
-                    drawCheckMark(canvas, 86f * d, cy, d)
+                    drawCancelX(canvas, 26f * d, cy, d)
+                    drawListeningAura(canvas, 78f * d, cy, d, active = true, locked = true)
+                    drawCheckMark(canvas, 130f * d, cy, d)
                 }
                 OverlayState.PROCESSING -> {
                     drawProcessingSwirl(canvas, w / 2f, cy, d)
                 }
             }
+        }
+
+        private fun drawCancelX(canvas: Canvas, cx: Float, cy: Float, d: Float) {
+            swirlPaint.shader = null
+            swirlPaint.color = Color.argb(245, 255, 130, 140)
+            swirlPaint.strokeWidth = 2.8f * d
+            swirlPaint.strokeCap = Paint.Cap.ROUND
+            val r = 6.5f * d
+            canvas.drawLine(cx - r, cy - r, cx + r, cy + r, swirlPaint)
+            canvas.drawLine(cx + r, cy - r, cx - r, cy + r, swirlPaint)
         }
 
         private fun drawCheckMark(canvas: Canvas, cx: Float, cy: Float, d: Float) {
